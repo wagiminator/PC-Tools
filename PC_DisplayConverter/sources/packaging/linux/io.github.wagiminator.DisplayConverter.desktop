@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Display Converter
+GenericName=Image Converter
+Comment=Pictures, icons and fonts as C arrays for small displays
+Exec=displayconverter %F
+Icon=io.github.wagiminator.DisplayConverter
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=oled;lcd;tft;ssd1306;bitmap;font;c array;image converter;
+StartupWMClass=displayconverter

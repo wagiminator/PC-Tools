@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Interactive BOM
+GenericName=Assembly Helper
+Comment=The bill of materials next to a picture of the board
+Exec=interactivebom %F
+Icon=io.github.wagiminator.InteractiveBOM
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=bom;pcb;soldering;assembly;gerber;pick and place;
+StartupWMClass=interactivebom

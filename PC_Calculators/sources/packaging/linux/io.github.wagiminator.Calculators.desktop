@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Electronics Calculators
+GenericName=Calculator
+Comment=Small calculators for the electronics workbench
+Exec=calculators %F
+Icon=io.github.wagiminator.Calculators
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=calculator;resistor;divider;led;baud rate;timer;regulator;
+StartupWMClass=calculators

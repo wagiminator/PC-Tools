@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Signal Analyzer
+GenericName=Logic Analyzer
+Comment=Logic analyzer for the Raspberry Pi Pico, FX2 analyzers and the sound card
+Exec=signalanalyzer %F
+Icon=io.github.wagiminator.SignalAnalyzer
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=logic analyzer;sigrok;pulseview;fx2;pico;uart;i2c;spi;decoder;
+StartupWMClass=signalanalyzer

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Gerber Panelizer
+GenericName=PCB Panelizer
+Comment=Several PCBs on one panel with tabs, mouse bites or V-score
+Exec=gerberpanelizer %F
+Icon=io.github.wagiminator.GerberPanelizer
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=gerber;pcb;panel;panelize;mouse bites;v-score;
+StartupWMClass=gerberpanelizer

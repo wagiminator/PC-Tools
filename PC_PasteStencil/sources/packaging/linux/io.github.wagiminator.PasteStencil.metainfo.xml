@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.wagiminator.PasteStencil</id>
+  <name>Solder Paste Stencil</name>
+  <summary>A 3D-printable solder paste stencil from the Gerber files</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>CC-BY-SA-3.0</project_license>
+  <developer id="io.github.wagiminator"><name>wagiminator</name></developer>
+  <description>
+    <p>A 3D-printable solder paste stencil from the Gerber files of a board: the paste layer as openings in a thin plate, with a frame that holds the board and pins for its holes. STL for the printer, SVG for laser cutters.</p>
+  </description>
+  <launchable type="desktop-id">io.github.wagiminator.PasteStencil.desktop</launchable>
+  <url type="homepage">https://github.com/wagiminator/PC-Tools</url>
+  <content_rating type="oars-1.1"/>
+  <supports><control>keyboard</control><control>pointing</control></supports>
+  <releases><release version="1.0.0" date="2026-12-20"/></releases>
+</component>

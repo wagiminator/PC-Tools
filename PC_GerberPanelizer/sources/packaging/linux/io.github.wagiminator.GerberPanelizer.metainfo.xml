@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.wagiminator.GerberPanelizer</id>
+  <name>Gerber Panelizer</name>
+  <summary>Several PCBs on one panel with tabs, mouse bites or V-score</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>CC-BY-SA-3.0</project_license>
+  <developer id="io.github.wagiminator"><name>wagiminator</name></developer>
+  <description>
+    <p>Puts several PCBs or copies of one PCB onto a panel: tabs with mouse bites or V-score, a frame with fiducials and tooling holes, and Gerber and Excellon files for the board house as ZIP.</p>
+  </description>
+  <launchable type="desktop-id">io.github.wagiminator.GerberPanelizer.desktop</launchable>
+  <url type="homepage">https://github.com/wagiminator/PC-Tools</url>
+  <content_rating type="oars-1.1"/>
+  <supports><control>keyboard</control><control>pointing</control></supports>
+  <releases><release version="1.0.0" date="2026-12-20"/></releases>
+</component>

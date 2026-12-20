@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Power Analyzer
+GenericName=Power Analyzer
+Comment=Control program for the ATtiny814 Power Analyzer
+Exec=poweranalyzer %F
+Icon=io.github.wagiminator.PowerAnalyzer
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=power;load;battery;efficiency;voltage;current;attiny;
+StartupWMClass=poweranalyzer

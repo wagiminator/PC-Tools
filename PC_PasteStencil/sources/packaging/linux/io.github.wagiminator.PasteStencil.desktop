@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Solder Paste Stencil
+GenericName=Stencil Generator
+Comment=A 3D-printable solder paste stencil from the Gerber files
+Exec=pastestencil %F
+Icon=io.github.wagiminator.PasteStencil
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=stencil;solder paste;gerber;stl;3d print;smd;
+StartupWMClass=pastestencil

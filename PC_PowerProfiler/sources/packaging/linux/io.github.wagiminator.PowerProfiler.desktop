@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Power Profiler
+GenericName=Current Profiler
+Comment=Current from nanoamperes to an ampere with the Power Profiler Kit II
+Exec=powerprofiler %F
+Icon=io.github.wagiminator.PowerProfiler
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=current;power;profiler;ppk2;nordic;battery;low power;
+StartupWMClass=powerprofiler

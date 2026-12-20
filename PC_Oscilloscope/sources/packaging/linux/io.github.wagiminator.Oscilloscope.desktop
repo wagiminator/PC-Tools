@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=USB Oscilloscope
+GenericName=Oscilloscope
+Comment=Oscilloscope for the Hantek 6022BE/BL and its relatives
+Exec=oscilloscope %F
+Icon=io.github.wagiminator.Oscilloscope
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=oscilloscope;scope;hantek;6022;dso;measurement;usb;
+StartupWMClass=oscilloscope

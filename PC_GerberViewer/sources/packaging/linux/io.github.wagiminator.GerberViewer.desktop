@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Gerber Viewer
+GenericName=Gerber Viewer
+Comment=Both sides of a PCB from its Gerber and drill files
+Exec=gerberviewer %F
+Icon=io.github.wagiminator.GerberViewer
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=gerber;pcb;excellon;drill;viewer;board;
+StartupWMClass=gerberviewer
