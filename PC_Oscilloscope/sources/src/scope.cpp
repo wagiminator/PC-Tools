@@ -4,6 +4,9 @@
 #include <random>
 #include <algorithm>
 #include <cstring>
+#include <cstdio>
+#include <utility>
+#include <cstdlib>
 
 namespace osc {
 

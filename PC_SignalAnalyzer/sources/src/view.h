@@ -1,7 +1,9 @@
 // Signal Analyzer: the waveform view (port of view.js), drawn with ImDrawList
 #pragma once
 #include "sa.h"
+#include <algorithm>
 #include "imgui.h"
+#include <utility>
 
 namespace sa {
 

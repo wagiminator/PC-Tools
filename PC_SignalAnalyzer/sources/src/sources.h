@@ -7,6 +7,7 @@
 #include "serial.h"
 #include "usb.h"
 #include <atomic>
+#include <utility>
 
 struct SDL_AudioStream;
 

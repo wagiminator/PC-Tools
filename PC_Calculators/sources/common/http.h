@@ -5,6 +5,7 @@
 #include <vector>
 #include <functional>
 #include <cstdint>
+#include <utility>
 
 namespace http {
 struct Response { int status = 0; std::vector<uint8_t> body; std::string error; };

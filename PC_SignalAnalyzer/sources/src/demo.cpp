@@ -1,7 +1,9 @@
 // Signal Analyzer: demo signals, each with the decoder that reads it (port of demo.js)
 #include "sa.h"
 #include <cmath>
+#include <algorithm>
 #include <array>
+#include <utility>
 
 namespace sa {
 

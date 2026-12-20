@@ -6,6 +6,10 @@
 #include <cmath>
 #include <cstring>
 #include <algorithm>
+#include <cstdio>
+#include <array>
+#include <utility>
+#include <cstdlib>
 
 namespace ibom {
 

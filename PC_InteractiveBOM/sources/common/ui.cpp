@@ -7,6 +7,9 @@
 #include <cmath>
 #include <algorithm>
 #include <map>
+#include <cstdio>
+#include <utility>
+#include <cstdlib>
 
 namespace ui {
 

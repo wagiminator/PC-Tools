@@ -8,6 +8,7 @@
 #include <cstring>
 #include <climits>
 #include <ctime>
+#include <utility>
 
 namespace sa {
 

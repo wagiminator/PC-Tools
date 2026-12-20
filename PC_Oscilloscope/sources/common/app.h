@@ -103,7 +103,7 @@ void confirm(const std::string& title, const std::string& text, const std::strin
 
 // ---- textures from RGBA8 pixels (premultiplied=false)
 struct Texture {
-  void* tex = nullptr; int w = 0, h = 0;
+  void* tex = nullptr; int w = 0, h = 0; bool nearest = false;
   void update(const uint32_t* rgba, int w, int h, int stride, bool premul = false, bool nearest = false);
   void release();
   ImTextureRef ref() const { return ImTextureRef((ImTextureID)(intptr_t)tex); }
@@ -112,6 +112,8 @@ struct Texture {
 
 // draw into a picture of w × h pixels with ImDrawList calls (same fonts as the UI); the callback gets the pixels
 // (RGBA8, R in the low byte) on the main thread after the frame. Use for "Save as picture" of charts.
+// draws a texture with its own filter (nearest for pixel art); ImDrawList::AddImage alone always filters linearly
+void addImage(ImDrawList* dl, const Texture& t, ImVec2 a, ImVec2 b, ImVec2 uv0 = ImVec2(0, 0), ImVec2 uv1 = ImVec2(1, 1));
 void renderOffscreen(int w, int h, std::function<void(ImDrawList*)> draw, std::function<void(const uint32_t* px, int w, int h)> done);
 
 // screenshot request for the test mode and for "Save view"

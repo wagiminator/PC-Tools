@@ -14,6 +14,7 @@
 #include <set>
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 typedef std::string S;
 
@@ -578,7 +579,7 @@ struct Converter : app::Tool {
     float s = sc * ImGui::GetStyle().FontScaleDpi;
     ImVec2 q(p.x + w * s, p.y + h * s);
     dl->AddRectFilled(ImVec2(p.x - 1, p.y - 1), ImVec2(q.x + 1, q.y + 1), ui::alpha(app::theme().ink, 0.25f));
-    if (t.tex) dl->AddImage(t.ref(), p, q);
+    app::addImage(dl, t, p, q);
     if (gridOn && s >= 5) {
       ImU32 gc = IM_COL32(128, 128, 128, 90);
       for (int gx = 1; gx < w; gx++) dl->AddLine(ImVec2(p.x + gx * s, p.y), ImVec2(p.x + gx * s, q.y), gc);

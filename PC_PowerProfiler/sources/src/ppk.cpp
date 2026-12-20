@@ -5,6 +5,10 @@
 #include <chrono>
 #include <cstring>
 #include <algorithm>
+#include <cstdio>
+#include <memory>
+#include <utility>
+#include <cstdlib>
 
 namespace pp {
 

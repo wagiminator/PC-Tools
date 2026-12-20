@@ -8,6 +8,8 @@
 #include <cmath>
 #include <cstring>
 #include <functional>
+#include <cstdio>
+#include <utility>
 
 namespace stencil {
 

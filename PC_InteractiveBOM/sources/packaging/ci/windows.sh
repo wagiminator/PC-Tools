@@ -1,6 +1,6 @@
 #!/bin/sh
 # CI (and local) build for Windows with MinGW-w64: dist/InteractiveBOM-<ver>-x64-setup.exe and dist/InteractiveBOM-<ver>-x64-portable.zip
-# On Windows: run in an MSYS2 MINGW64 shell (packages mingw-w64-x86_64-gcc, -cmake, -ninja, -nsis, zip).
+# On Windows: run in an MSYS2 UCRT64 shell (packages mingw-w64-ucrt-x86_64-gcc, -cmake, -ninja, zip) with NSIS installed.
 # On Linux (cross build): TOOLCHAIN=<mingw toolchain file> sh packaging/ci/windows.sh (needs mingw-w64, nsis, zip).
 set -e
 cd "$(dirname "$0")/../.."
@@ -18,7 +18,9 @@ rm -rf dist/windows && mkdir -p dist/windows
 $STRIP -o dist/windows/interactivebom.exe $B/interactivebom.exe
 cp -r $B/data dist/windows/
 if [ -f dist/windows/libusb-1.0.dll ]; then $STRIP dist/windows/libusb-1.0.dll; fi
-(cd packaging/windows && makensis -V2 -DSRC=../../dist/windows -DOUT=../../dist/InteractiveBOM-$VER-x64-setup.exe installer.nsi)
+# makensis from MSYS2 or a Windows NSIS installation
+MAKENSIS=$(command -v makensis || echo "/c/Program Files (x86)/NSIS/makensis.exe")
+(cd packaging/windows && "$MAKENSIS" -V2 -DSRC=../../dist/windows -DOUT=../../dist/InteractiveBOM-$VER-x64-setup.exe installer.nsi)
 PORT=InteractiveBOM-$VER-x64-portable
 rm -rf "dist/$PORT" "dist/$PORT.zip" && mkdir -p "dist/$PORT"
 cp -r dist/windows/* "dist/$PORT/"

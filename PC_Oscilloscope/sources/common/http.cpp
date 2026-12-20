@@ -1,5 +1,6 @@
 #include "http.h"
 #include "app.h"
+#include <algorithm>
 #include <thread>
 #include <cstring>
 #include <cstdlib>

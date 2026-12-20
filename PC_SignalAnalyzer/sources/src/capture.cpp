@@ -2,6 +2,7 @@
 #include "num.h"
 #include <algorithm>
 #include <cstring>
+#include <utility>
 
 namespace sa {
 

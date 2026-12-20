@@ -8,6 +8,8 @@
 #include <regex>
 #include <algorithm>
 #include <cmath>
+#include <memory>
+#include <utility>
 
 typedef std::string S;
 

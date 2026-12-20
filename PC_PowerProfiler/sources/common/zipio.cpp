@@ -1,6 +1,7 @@
 #include "zipio.h"
 #include "miniz.h"
 #include <cstring>
+#include <utility>
 
 namespace zipio {
 bool isZip(const std::vector<uint8_t>& d) { return d.size() >= 4 && d[0] == 0x50 && d[1] == 0x4b; }

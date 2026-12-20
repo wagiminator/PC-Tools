@@ -14,6 +14,9 @@
 #include <algorithm>
 #include <functional>
 #include <array>
+#include <cstdio>
+#include <utility>
+#include <cstdlib>
 
 namespace dc {
 typedef std::string S;

@@ -12,6 +12,7 @@
 #include <functional>
 #include <cmath>
 #include "usb.h"
+#include <utility>
 
 namespace osc {
 typedef std::string S;

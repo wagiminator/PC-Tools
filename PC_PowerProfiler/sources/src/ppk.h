@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <cmath>
 #include "serial.h"
+#include <memory>
 
 namespace pp {
 typedef std::string S;

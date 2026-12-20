@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstring>
 #include <climits>
+#include <utility>
 
 namespace sa {
 

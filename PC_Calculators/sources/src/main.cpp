@@ -7,6 +7,7 @@
 #include <functional>
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 using num::si; using num::rn; using num::pct; using num::fixed; using num::str;
 typedef std::string S;

@@ -10,6 +10,7 @@
 #include <functional>
 #include <cmath>
 #include "serial.h"
+#include <utility>
 
 namespace pa {
 typedef std::string S;

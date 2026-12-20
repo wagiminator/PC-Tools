@@ -11,6 +11,7 @@
 #include <set>
 #include <ctime>
 #include <algorithm>
+#include <utility>
 
 using namespace sa;
 

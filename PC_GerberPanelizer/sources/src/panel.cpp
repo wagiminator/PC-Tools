@@ -6,6 +6,9 @@
 #include <cmath>
 #include <cstring>
 #include <functional>
+#include <cstdio>
+#include <utility>
+#include <cstdlib>
 
 namespace panel {
 

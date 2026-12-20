@@ -18,6 +18,8 @@
 #include <fstream>
 #include <sstream>
 #include <algorithm>
+#include <utility>
+#include <cstdlib>
 
 namespace app {
 
@@ -223,7 +225,15 @@ void Texture::update(const uint32_t* px, int w_, int h_, int stride, bool premul
   SDL_Texture* t = (SDL_Texture*)tex;
   SDL_SetTextureBlendMode(t, premul ? SDL_BLENDMODE_BLEND_PREMULTIPLIED : SDL_BLENDMODE_BLEND);
   SDL_SetTextureScaleMode(t, nearest ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
+  this->nearest = nearest;
   SDL_UpdateTexture(t, nullptr, px, stride);
+}
+void addImage(ImDrawList* dl, const Texture& t, ImVec2 a, ImVec2 b, ImVec2 uv0, ImVec2 uv1) {
+  if (!t.tex) return;
+  ImGuiPlatformIO& pio = ImGui::GetPlatformIO();
+  if (t.nearest && pio.DrawCallback_SetSamplerNearest) dl->AddCallback(pio.DrawCallback_SetSamplerNearest, nullptr);
+  dl->AddImage(t.ref(), a, b, uv0, uv1);
+  if (t.nearest && pio.DrawCallback_SetSamplerLinear) dl->AddCallback(pio.DrawCallback_SetSamplerLinear, nullptr);
 }
 void Texture::release() { if (tex) SDL_DestroyTexture((SDL_Texture*)tex); tex = nullptr; w = h = 0; }
 Texture::~Texture() { if (tex && ren) release(); }

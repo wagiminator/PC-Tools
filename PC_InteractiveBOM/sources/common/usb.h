@@ -5,6 +5,7 @@
 #include <vector>
 #include <functional>
 #include <cstdint>
+#include <utility>
 
 struct libusb_device;
 struct libusb_device_handle;

@@ -8,6 +8,7 @@
 #include <functional>
 #include <cstdint>
 #include <cmath>
+#include <utility>
 
 namespace sa {
 typedef std::string S;

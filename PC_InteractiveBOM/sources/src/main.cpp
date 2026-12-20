@@ -16,6 +16,8 @@
 #include <cmath>
 #include <algorithm>
 #include <SDL3/SDL_filesystem.h>
+#include <array>
+#include <utility>
 
 typedef std::string S;
 

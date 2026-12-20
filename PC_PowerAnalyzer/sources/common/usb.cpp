@@ -6,6 +6,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <atomic>
+#include <utility>
 
 namespace usb {
 
