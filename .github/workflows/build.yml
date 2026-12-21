@@ -1,6 +1,7 @@
 # Builds the packages of one tool for Linux, Windows and macOS and puts them into <tool>/binaries.
 # Actions -> build -> Run workflow -> enter the tool folder (e.g. PC_Oscilloscope, PC_SignalAnalyzer, PC_PowerAnalyzer,
-# PC_PowerProfiler, PC_GerberViewer, PC_GerberPanelizer, PC_InteractiveBOM, PC_PasteStencil, PC_DisplayConverter or PC_Calculators).
+# PC_PowerProfiler, PC_GerberViewer, PC_GerberPanelizer, PC_InteractiveBOM, PC_PasteStencil, PC_DisplayConverter, PC_Calculators,
+# PC_HexEditor or PC_SerialTerminal).
 # Every tool brings its own build scripts in <tool>/sources/packaging/ci/ (linux.sh, windows.sh, macos.sh),
 # which write their packages into <tool>/sources/dist/.
 name: build

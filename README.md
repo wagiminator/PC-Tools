@@ -1,5 +1,5 @@
 # PC-Tools
-Essential cross-platform tools for designing, programming, and debugging electronics projects on Linux, Windows, and macOS. They are native versions of the browser tools in the section "Electronics & PCB Tools" on [wagiminator.github.io](https://wagiminator.github.io/), rewritten from scratch in C++. Every tool comes with its complete source code and is available as Windows installer, portable Windows version, Linux AppImage, Flatpak and macOS app. The tools are lean: no browser engine, a small window toolkit drawn by the graphics card, and no CPU time while nothing changes on the screen. All of them share one clear layout (settings on the left, the work area on the right, a status line at the bottom), a light and a dark theme, and work offline (only the Interactive BOM goes online, to load projects from GitHub).
+Essential cross-platform tools for designing, programming, and debugging electronics projects on Linux, Windows, and macOS. They are native versions of the browser tools in the section "Electronics & PCB Tools" and of the Hex Editor and the Serial Terminal of the programming tools on [wagiminator.github.io](https://wagiminator.github.io/), rewritten from scratch in C++. Every tool comes with its complete source code and is available as Windows installer, portable Windows version, Linux AppImage, Flatpak and macOS app. The tools are lean: no browser engine, a small window toolkit drawn by the graphics card, and no CPU time while nothing changes on the screen. All of them share one clear layout (settings on the left, the work area on the right, a status line at the bottom), a light and a dark theme, and work offline (only the Interactive BOM goes online, to load projects from GitHub).
 
 # [USB Oscilloscope](PC_Oscilloscope/)
 USB Oscilloscope turns the cheap two-channel USB oscilloscopes **Hantek 6022BE** and **6022BL** (and their relatives Hantek DSO-6021, Voltcraft DSO-2020 and SainSmart DDS120) into a desktop oscilloscope for Linux, Windows and macOS. The open source firmware is loaded into the oscilloscope automatically when it is plugged in.
@@ -90,6 +90,24 @@ Electronics Calculators are small calculators for building boards: regulators an
 [▶ Open the browser version](https://wagiminator.github.io/apps/calculators/)
 
 Downloads: [Windows installer](PC_Calculators/binaries/Calculators-1.0.0-x64-setup.exe) · [Windows portable](PC_Calculators/binaries/Calculators-1.0.0-x64-portable.zip) · [Linux AppImage](PC_Calculators/binaries/Calculators-1.0.0-x86_64.AppImage) · Flatpak and macOS: see [binaries](PC_Calculators/binaries/)
+
+# [Hex Editor](PC_HexEditor/)
+Hex Editor looks into firmware files and changes single bytes: **BIN**, **Intel HEX**, **S-record**, **UF2** and **ELF** with its segments, sections and symbols. It searches for bytes or text, reads values with the data inspector, checks CRCs and saves the result in any of these formats, for example an ELF as HEX for the programmer.
+
+[![hexeditor_preview.png](PC_HexEditor/documentation/hexeditor_main.png)](PC_HexEditor/)
+
+[▶ Open the browser version](https://wagiminator.github.io/apps/hex-editor/)
+
+Downloads: [Windows installer](PC_HexEditor/binaries/HexEditor-1.0.0-x64-setup.exe) · [Windows portable](PC_HexEditor/binaries/HexEditor-1.0.0-x64-portable.zip) · [Linux AppImage](PC_HexEditor/binaries/HexEditor-1.0.0-x86_64.AppImage) · Flatpak and macOS: see [binaries](PC_HexEditor/binaries/)
+
+# [Serial Terminal](PC_SerialTerminal/)
+Serial Terminal talks to a microcontroller through a **USB-to-serial converter** (CH340, CP210x, FTDI, PL2303) or a **USB CDC device** such as a Raspberry Pi Pico. It shows what arrives as text or hex dump and sends lines, text or bytes.
+
+[![serialterminal_preview.png](PC_SerialTerminal/documentation/serialterminal_main.png)](PC_SerialTerminal/)
+
+[▶ Open the browser version](https://wagiminator.github.io/apps/serial-terminal/)
+
+Downloads: [Windows installer](PC_SerialTerminal/binaries/SerialTerminal-1.0.0-x64-setup.exe) · [Windows portable](PC_SerialTerminal/binaries/SerialTerminal-1.0.0-x64-portable.zip) · [Linux AppImage](PC_SerialTerminal/binaries/SerialTerminal-1.0.0-x86_64.AppImage) · Flatpak and macOS: see [binaries](PC_SerialTerminal/binaries/)
 
 # License
 ![license.png](https://i.creativecommons.org/l/by-sa/3.0/88x31.png)

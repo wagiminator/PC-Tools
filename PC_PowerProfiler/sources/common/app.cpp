@@ -63,6 +63,8 @@ SDL_Renderer* renderer() { return ren; }
 void animate() { anim = true; }
 void wakeAfter(double s) { double t = now() + s; if (wakeAt <= now() || t < wakeAt) wakeAt = t; }
 void quit() { running = false; }
+
+void requestQuit() { if (!T || T->canClose()) running = false; }
 void wake() {
   if (!wakeEvent) return;
   SDL_Event e; SDL_zero(e); e.type = wakeEvent; SDL_PushEvent(&e);
@@ -78,6 +80,9 @@ void setTitleSuffix(const std::string& s) {
   if (win) SDL_SetWindowTitle(win, t.c_str());
 }
 void toggleFullscreen() { fullscreen = !fullscreen; SDL_SetWindowFullscreen(win, fullscreen); }
+bool isFullscreen() { return fullscreen; }
+static bool chrome = true;
+void setChrome(bool on) { chrome = on; }
 void toast(const std::string& m, bool err) { toastMsg = m; toastErr = err; toastT = now(); wakeAfter(6.1); }
 void message(const std::string& t, const std::string& x) { msgTitle = t; msgText = x; msgOpen = true; }
 void confirm(const std::string& t, const std::string& x, const std::string& ok, std::function<void()> fn) { cfTitle = t; cfText = x; cfOk = ok; cfFn = fn; cfOpen = true; }
@@ -397,9 +402,10 @@ static void aboutBox() {
     ImGui::Spacing();
     ui::rich(C->about);
     ImGui::Spacing();
-    ui::rich("Part of the <b>PC-Tools</b> by wagiminator: native versions of the browser tools on wagiminator.github.io.");
+    ui::rich(std::string("Part of the <b>") + C->suite + "</b> by wagiminator: native versions of the browser tools on wagiminator.github.io.");
     ImGui::Spacing();
-    if (ui::link("github.com/wagiminator/PC-Tools")) openUrl("https://github.com/wagiminator/PC-Tools");
+    std::string repo = std::string("github.com/wagiminator/") + C->suite;
+    if (ui::link(repo.c_str())) openUrl("https://" + repo);
     if (ui::link("wagiminator.github.io")) openUrl("https://wagiminator.github.io/");
     ImGui::Spacing();
     ImGui::TextDisabled("License: CC BY-SA 3.0. Built with SDL3, Dear ImGui and other open source");
@@ -440,7 +446,7 @@ static void menuBar() {
   if (!ImGui::BeginMenuBar()) return;
   if (ImGui::BeginMenu("File")) {
     T->menuFile();
-    if (ImGui::MenuItem("Quit", "Ctrl+Q")) running = false;
+    if (ImGui::MenuItem("Quit", "Ctrl+Q")) requestQuit();
     ImGui::EndMenu();
   }
   T->menus();
@@ -498,29 +504,31 @@ static void statusBar(float h) {
 
 static void drawFrame() {
   ImGuiViewport* vp = ImGui::GetMainViewport();
-  float sh = ImGui::GetFrameHeight() + 6 * uiScale;
+  float sh = chrome ? ImGui::GetFrameHeight() + 6 * uiScale : 0;
   ImGui::SetNextWindowPos(vp->WorkPos);
   ImGui::SetNextWindowSize(ImVec2(vp->WorkSize.x, vp->WorkSize.y - sh));
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-  ImGui::Begin("##main", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_MenuBar |
+  ImGui::Begin("##main", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | (chrome ? ImGuiWindowFlags_MenuBar : 0) |
                ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoScrollbar |
                ImGuiWindowFlags_NoScrollWithMouse);
   ImGui::PopStyleVar();
-  ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10 * uiScale, 6 * uiScale));
-  menuBar();
-  ImGui::PopStyleVar();
+  if (chrome) {
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10 * uiScale, 6 * uiScale));
+    menuBar();
+    ImGui::PopStyleVar();
+  }
   T->frame();
   aboutBox();
   ImGui::End();
-  statusBar(sh);
+  if (chrome) statusBar(sh);
 }
 
 // ------------------------------------------------------------------ main loop
 static void handleKeys() {
   ImGuiIO& io = ImGui::GetIO();
-  if (ImGui::IsKeyPressed(ImGuiKey_F11, false)) toggleFullscreen();
-  if (ImGui::IsKeyPressed(ImGuiKey_F1, false)) helpOpen = true;
-  if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Q, false)) running = false;
+  if (ImGui::IsKeyPressed(ImGuiKey_F11, false) && !T->ownsKey(ImGuiKey_F11)) toggleFullscreen();
+  if (ImGui::IsKeyPressed(ImGuiKey_F1, false) && !T->ownsKey(ImGuiKey_F1)) helpOpen = true;
+  if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Q, false)) requestQuit();
 }
 
 int run(const Config& cfg, Tool& tool, int argc, char** argv) {
@@ -599,8 +607,8 @@ int run(const Config& cfg, Tool& tool, int argc, char** argv) {
     while (have) {
       ImGui_ImplSDL3_ProcessEvent(&e);
       switch (e.type) {
-        case SDL_EVENT_QUIT: running = false; break;
-        case SDL_EVENT_WINDOW_CLOSE_REQUESTED: if (e.window.windowID == SDL_GetWindowID(win)) running = false; break;
+        case SDL_EVENT_QUIT: requestQuit(); break;
+        case SDL_EVENT_WINDOW_CLOSE_REQUESTED: if (e.window.windowID == SDL_GetWindowID(win)) requestQuit(); break;
         case SDL_EVENT_DROP_FILE: if (e.drop.data) tool.drop(e.drop.data); break;
         case SDL_EVENT_SYSTEM_THEME_CHANGED: if (themeMode == 0) applyTheme(); break;
         case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:

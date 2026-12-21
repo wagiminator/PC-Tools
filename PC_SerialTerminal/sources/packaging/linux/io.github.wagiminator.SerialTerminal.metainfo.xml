@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.wagiminator.SerialTerminal</id>
+  <name>Serial Terminal</name>
+  <summary>Talk to a USB-to-serial converter or USB CDC device</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>CC-BY-SA-3.0</project_license>
+  <developer id="io.github.wagiminator"><name>wagiminator</name></developer>
+  <description>
+    <p>A terminal for microcontrollers on a USB-to-serial converter (CH340, CP210x, FTDI, PL2303) or a USB CDC device: any baud rate, data bits, parity, stop bits and RTS/CTS, text or hex dump, timestamps, DTR/RTS and a reset pulse, a send line with history and line endings, and saving the content as a text file.</p>
+  </description>
+  <launchable type="desktop-id">io.github.wagiminator.SerialTerminal.desktop</launchable>
+  <url type="homepage">https://github.com/wagiminator/PC-Tools</url>
+  <content_rating type="oars-1.1"/>
+  <supports><control>keyboard</control><control>pointing</control></supports>
+  <releases><release version="1.0.0" date="2026-12-20"/></releases>
+</component>

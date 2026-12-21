@@ -5,6 +5,7 @@
 #include <vector>
 #include <functional>
 #include <cstdint>
+#include <utility>
 
 struct libusb_device;
 struct libusb_device_handle;
@@ -34,6 +35,7 @@ struct Handle {
   bool vendorOut(int req, int value, int index, const void* data, int len, int timeoutMs = 1000);
   int vendorIn(int req, int value, int index, void* data, int len, int timeoutMs = 1000);   // bytes or -1
   int bulkIn(int ep, void* data, int len, int timeoutMs);   // bytes, 0 on timeout, -1 on error
+  int bulkOut(int ep, const void* data, int len, int timeoutMs);   // bytes written, -1 on error
   // continuous reading with n transfers of size bytes in flight; onData returns false to stop.
   // Runs in the calling thread until stopped or an error (returns the error code, 0 when stopped).
   int stream(int ep, int size, int n, std::function<bool(const uint8_t*, int)> onData, std::function<void()> started = nullptr);

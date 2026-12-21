@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Serial Terminal
+GenericName=Serial Terminal
+Comment=Talk to a USB-to-serial converter or USB CDC device
+Exec=serialterminal %F
+Icon=io.github.wagiminator.SerialTerminal
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=serial;terminal;uart;com port;ch340;cp2102;ftdi;arduino;esp32;
+StartupWMClass=serialterminal

@@ -17,6 +17,9 @@
 #include <dirent.h>
 #include <limits.h>
 #endif
+#ifdef __linux__
+#include <linux/serial.h>
+#endif
 #ifdef __APPLE__
 #include <CoreFoundation/CoreFoundation.h>
 #include <IOKit/IOKitLib.h>
@@ -156,7 +159,19 @@ std::vector<PortInfo> list() {
 
 // ================================================================ the port
 #ifdef _WIN32
-bool Port::open(const std::string& path, int baud, std::string& err) {
+static bool applyWin(HANDLE f, const Config& c, std::string& err) {
+  DCB dcb; memset(&dcb, 0, sizeof dcb); dcb.DCBlength = sizeof dcb;
+  GetCommState(f, &dcb);
+  dcb.BaudRate = c.baud; dcb.ByteSize = (BYTE)c.dataBits;
+  dcb.Parity = c.parity == 'E' ? EVENPARITY : c.parity == 'O' ? ODDPARITY : NOPARITY;
+  dcb.StopBits = c.stopBits == 2 ? TWOSTOPBITS : ONESTOPBIT;
+  dcb.fBinary = TRUE; dcb.fParity = c.parity != 'N'; dcb.fOutxCtsFlow = c.rtscts; dcb.fOutxDsrFlow = FALSE; dcb.fDsrSensitivity = FALSE;
+  dcb.fOutX = FALSE; dcb.fInX = FALSE; dcb.fNull = FALSE; dcb.fAbortOnError = FALSE; dcb.fErrorChar = FALSE;
+  dcb.fDtrControl = DTR_CONTROL_ENABLE; dcb.fRtsControl = c.rtscts ? RTS_CONTROL_HANDSHAKE : RTS_CONTROL_ENABLE;
+  if (!SetCommState(f, &dcb)) { err = "The port does not accept these settings."; return false; }
+  return true;
+}
+bool Port::open(const std::string& path, const Config& cfg, std::string& err) {
   close();
   std::string full = "\\\\.\\" + path;
   int n = MultiByteToWideChar(CP_UTF8, 0, full.c_str(), -1, nullptr, 0);
@@ -167,17 +182,20 @@ bool Port::open(const std::string& path, int baud, std::string& err) {
     err = e == ERROR_ACCESS_DENIED ? "The port is in use by another program." : e == ERROR_FILE_NOT_FOUND ? "The port is not there any more." : "The port cannot be opened.";
     return false;
   }
-  DCB dcb; memset(&dcb, 0, sizeof dcb); dcb.DCBlength = sizeof dcb;
-  GetCommState(f, &dcb);
-  dcb.BaudRate = baud; dcb.ByteSize = 8; dcb.Parity = NOPARITY; dcb.StopBits = ONESTOPBIT;
-  dcb.fBinary = TRUE; dcb.fParity = FALSE; dcb.fOutxCtsFlow = FALSE; dcb.fOutxDsrFlow = FALSE; dcb.fDsrSensitivity = FALSE;
-  dcb.fOutX = FALSE; dcb.fInX = FALSE; dcb.fNull = FALSE; dcb.fAbortOnError = FALSE;
-  dcb.fDtrControl = DTR_CONTROL_ENABLE; dcb.fRtsControl = RTS_CONTROL_ENABLE;
-  if (!SetCommState(f, &dcb)) { CloseHandle(f); err = "The port does not accept the settings."; return false; }
+  if (!applyWin(f, cfg, err)) { CloseHandle(f); return false; }
   SetupComm(f, 1 << 16, 1 << 14);
   PurgeComm(f, PURGE_RXCLEAR | PURGE_TXCLEAR);
-  h = f; lastTimeout = -2;
+  h = f; lastTimeout = -2; errs_ = LineErrors();
   return true;
+}
+bool Port::configure(const Config& cfg, std::string& err) {
+  if (!h) { err = "The port is not open."; return false; }
+  return applyWin((HANDLE)h, cfg, err);
+}
+LineErrors Port::lineErrors() {
+  if (h) { DWORD e = 0; COMSTAT cs; if (ClearCommError((HANDLE)h, &e, &cs)) {
+    if (e & CE_FRAME) errs_.frame++; if (e & CE_RXPARITY) errs_.parity++; if (e & (CE_OVERRUN | CE_RXOVER)) errs_.overrun++; if (e & CE_BREAK) errs_.brk++; } }
+  LineErrors r = errs_; errs_ = LineErrors(); return r;
 }
 void Port::close() { if (h) { CloseHandle((HANDLE)h); h = nullptr; } }
 bool Port::isOpen() const { return h != nullptr; }
@@ -191,10 +209,9 @@ int Port::read(uint8_t* buf, int n, int timeoutMs) {
   }
   DWORD got = 0;
   if (!ReadFile((HANDLE)h, buf, n, &got, nullptr)) return -1;
-  if (got == 0) {   // a timeout, or the device is gone
-    DWORD errs; COMSTAT cs;
-    if (!ClearCommError((HANDLE)h, &errs, &cs)) return -1;
-  }
+  DWORD e = 0; COMSTAT cs;
+  if (!ClearCommError((HANDLE)h, &e, &cs)) { if (got == 0) return -1; }   // no answer: the device is gone
+  else { if (e & CE_FRAME) errs_.frame++; if (e & CE_RXPARITY) errs_.parity++; if (e & (CE_OVERRUN | CE_RXOVER)) errs_.overrun++; if (e & CE_BREAK) errs_.brk++; }
   return (int)got;
 }
 bool Port::write(const void* data, size_t n) {
@@ -225,7 +242,45 @@ static speed_t speedOf(int b) {
     default: return 0;
   }
 }
-bool Port::open(const std::string& path, int baud, std::string& err) {
+#ifdef __linux__
+// termios2 for any baud rate (the kernel structure; <asm/termbits.h> clashes with <termios.h>)
+struct termios2_ { tcflag_t c_iflag, c_oflag, c_cflag, c_lflag; cc_t c_line; cc_t c_cc[19]; speed_t c_ispeed, c_ospeed; };
+#ifndef BOTHER
+#define BOTHER 0010000
+#endif
+#define PT_TCGETS2 _IOR('T', 0x2A, termios2_)
+#define PT_TCSETS2 _IOW('T', 0x2B, termios2_)
+#endif
+static bool applyPosix(int f, const Config& c, std::string& err) {
+  termios t;
+  if (tcgetattr(f, &t) != 0) { err = "This is not a serial port."; return false; }
+  cfmakeraw(&t);
+  t.c_cflag |= CLOCAL | CREAD; t.c_cflag &= ~(CSTOPB | PARENB | PARODD | CRTSCTS | CSIZE);
+  t.c_cflag |= c.dataBits == 5 ? CS5 : c.dataBits == 6 ? CS6 : c.dataBits == 7 ? CS7 : CS8;
+  if (c.parity != 'N') { t.c_cflag |= PARENB; if (c.parity == 'O') t.c_cflag |= PARODD; }
+  if (c.stopBits == 2) t.c_cflag |= CSTOPB;
+  if (c.rtscts) t.c_cflag |= CRTSCTS;
+  t.c_iflag &= ~(IXON | IXOFF | IXANY | INPCK | PARMRK | IGNPAR);
+  t.c_cc[VMIN] = 0; t.c_cc[VTIME] = 0;
+  speed_t sp = speedOf(c.baud);
+  if (sp) { cfsetispeed(&t, sp); cfsetospeed(&t, sp); } else { cfsetispeed(&t, B38400); cfsetospeed(&t, B38400); }
+  if (tcsetattr(f, TCSANOW, &t) != 0) { err = "The port does not accept these settings."; return false; }
+  if (!sp) {
+#if defined(__APPLE__)
+    speed_t s = (speed_t)c.baud;
+    if (ioctl(f, IOSSIOSPEED, &s) != 0) { err = "The port does not accept " + std::to_string(c.baud) + " baud."; return false; }
+#elif defined(__linux__)
+    termios2_ t2;
+    if (ioctl(f, PT_TCGETS2, &t2) != 0) { err = "The port does not accept " + std::to_string(c.baud) + " baud."; return false; }
+    t2.c_cflag &= ~(tcflag_t)CBAUD; t2.c_cflag |= BOTHER; t2.c_ispeed = t2.c_ospeed = (speed_t)c.baud;
+    if (ioctl(f, PT_TCSETS2, &t2) != 0) { err = "The port does not accept " + std::to_string(c.baud) + " baud."; return false; }
+#else
+    err = "The port does not accept " + std::to_string(c.baud) + " baud."; return false;
+#endif
+  }
+  return true;
+}
+bool Port::open(const std::string& path, const Config& cfg, std::string& err) {
   close();
   int f = ::open(path.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
   if (f < 0) {
@@ -237,21 +292,27 @@ bool Port::open(const std::string& path, int baud, std::string& err) {
     return false;
   }
   if (ioctl(f, TIOCEXCL) != 0 && errno == EBUSY) { ::close(f); err = "The port is in use by another program."; return false; }
-  termios t;
-  if (tcgetattr(f, &t) != 0) { ::close(f); err = "This is not a serial port."; return false; }
-  cfmakeraw(&t);
-  t.c_cflag |= CLOCAL | CREAD; t.c_cflag &= ~(CSTOPB | PARENB | CRTSCTS); t.c_cflag = (t.c_cflag & ~CSIZE) | CS8;
-  t.c_iflag &= ~(IXON | IXOFF | IXANY);
-  t.c_cc[VMIN] = 0; t.c_cc[VTIME] = 0;
-  speed_t sp = speedOf(baud);
-  if (sp) { cfsetispeed(&t, sp); cfsetospeed(&t, sp); } else { cfsetispeed(&t, B115200); cfsetospeed(&t, B115200); }
-  if (tcsetattr(f, TCSANOW, &t) != 0) { ::close(f); err = "The port does not accept the settings."; return false; }
-#ifdef __APPLE__
-  if (!sp) { speed_t s = (speed_t)baud; ioctl(f, IOSSIOSPEED, &s); }
-#endif
+  if (!applyPosix(f, cfg, err)) { ::close(f); return false; }
   tcflush(f, TCIOFLUSH);
   fd = f;
+  icountOk_ = false; lineErrors();
   return true;
+}
+bool Port::configure(const Config& cfg, std::string& err) {
+  if (fd < 0) { err = "The port is not open."; return false; }
+  return applyPosix(fd, cfg, err);
+}
+LineErrors Port::lineErrors() {
+  LineErrors r;
+#ifdef __linux__
+  serial_icounter_struct ic;
+  if (fd >= 0 && ioctl(fd, TIOCGICOUNT, &ic) == 0) {
+    unsigned now[4] = { (unsigned)ic.frame, (unsigned)ic.parity, (unsigned)(ic.overrun + ic.buf_overrun), (unsigned)ic.brk };
+    if (icountOk_) { r.frame = now[0] - icount_[0]; r.parity = now[1] - icount_[1]; r.overrun = now[2] - icount_[2]; r.brk = now[3] - icount_[3]; }
+    memcpy(icount_, now, sizeof now); icountOk_ = true;
+  }
+#endif
+  return r;
 }
 void Port::close() { if (fd >= 0) { ::close(fd); fd = -1; } }
 bool Port::isOpen() const { return fd >= 0; }

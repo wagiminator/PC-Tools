@@ -19,6 +19,7 @@ struct Config {
   const char* bin;      // package name: "Calculators" (portable data folder <bin>-Data)
   const char* version;  // "1.0.0"
   const char* about;    // one line for the About box
+  const char* suite = "PC-Tools";   // repository / collection: github.com/wagiminator/<suite>
   int w = 1280, h = 820, minW = 860, minH = 560;
 };
 
@@ -34,6 +35,9 @@ struct Tool {
   virtual void tick() {}                          // every loop, also without drawing (device polling)
   virtual void shutdown() {}
   virtual void help() {}                          // contents of Help > Quick guide
+  // asked before the program closes; return false to keep it open (e.g. ask about unsaved changes and call app::quit() later)
+  virtual bool canClose() { return true; }
+  virtual bool ownsKey(int key) { (void)key; return false; }   // true: the tool uses this key (ImGuiKey) itself, e.g. F1 or F11
 };
 
 int run(const Config& cfg, Tool& tool, int argc, char** argv);
@@ -42,7 +46,8 @@ int run(const Config& cfg, Tool& tool, int argc, char** argv);
 void wake();                  // thread safe: draw a new frame soon
 void animate();               // keep drawing at the display rate during this frame
 void wakeAfter(double sec);   // draw again after sec seconds
-void quit();
+void quit();                 // closes for good (no canClose question)
+void requestQuit();          // asks the tool first (canClose)
 bool testMode();              // --shot run without user
 double now();                 // seconds since start
 int frameNo();
@@ -52,6 +57,8 @@ SDL_Window* window();
 SDL_Renderer* renderer();
 void setTitleSuffix(const std::string& s);  // "Title – suffix"
 void toggleFullscreen();
+bool isFullscreen();
+void setChrome(bool on);    // false: no menu bar and status bar (the tool draws the whole window)
 
 // ---- fonts and theme
 extern ImFont* fontReg;
@@ -110,10 +117,10 @@ struct Texture {
   ~Texture();
 };
 
-// draw into a picture of w × h pixels with ImDrawList calls (same fonts as the UI); the callback gets the pixels
-// (RGBA8, R in the low byte) on the main thread after the frame. Use for "Save as picture" of charts.
 // draws a texture with its own filter (nearest for pixel art); ImDrawList::AddImage alone always filters linearly
 void addImage(ImDrawList* dl, const Texture& t, ImVec2 a, ImVec2 b, ImVec2 uv0 = ImVec2(0, 0), ImVec2 uv1 = ImVec2(1, 1));
+// draw into a picture of w × h pixels with ImDrawList calls (same fonts as the UI); the callback gets the pixels
+// (RGBA8, R in the low byte) on the main thread after the frame. Use for "Save as picture" of charts.
 void renderOffscreen(int w, int h, std::function<void(ImDrawList*)> draw, std::function<void(const uint32_t* px, int w, int h)> done);
 
 // screenshot request for the test mode and for "Save view"

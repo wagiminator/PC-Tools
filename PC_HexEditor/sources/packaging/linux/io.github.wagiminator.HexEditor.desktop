@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Hex Editor
+GenericName=Hex Editor
+Comment=View and edit firmware files: BIN, Intel HEX, S-record, UF2 and ELF
+Exec=hexeditor %F
+Icon=io.github.wagiminator.HexEditor
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=hex editor;firmware;intel hex;srec;uf2;elf;binary;crc;checksum;
+StartupWMClass=hexeditor

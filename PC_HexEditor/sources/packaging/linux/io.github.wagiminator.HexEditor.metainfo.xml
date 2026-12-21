@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.wagiminator.HexEditor</id>
+  <name>Hex Editor</name>
+  <summary>View and edit firmware files: BIN, Intel HEX, S-record, UF2 and ELF</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>CC-BY-SA-3.0</project_license>
+  <developer id="io.github.wagiminator"><name>wagiminator</name></developer>
+  <description>
+    <p>Look into firmware files and change single bytes: BIN, Intel HEX, S-record, UF2 and ELF with its segments, sections and symbols. Search for bytes or text, read values with the data inspector, check CRCs, append a binary, and save the result in any of these formats, for example an ELF as HEX for the programmer.</p>
+  </description>
+  <launchable type="desktop-id">io.github.wagiminator.HexEditor.desktop</launchable>
+  <url type="homepage">https://github.com/wagiminator/PC-Tools</url>
+  <content_rating type="oars-1.1"/>
+  <supports><control>keyboard</control><control>pointing</control></supports>
+  <releases><release version="1.0.0" date="2026-12-20"/></releases>
+</component>

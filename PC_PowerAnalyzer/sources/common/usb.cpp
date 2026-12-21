@@ -110,6 +110,14 @@ int Handle::bulkIn(int ep, void* data, int len, int timeoutMs) {
   return got;
 }
 
+int Handle::bulkOut(int ep, const void* data, int len, int timeoutMs) {
+  if (!h) return -1;
+  int put = 0;
+  int r = libusb_bulk_transfer(h, (unsigned char)(ep & 0x7F), (unsigned char*)data, len, &put, timeoutMs);
+  if (r < 0 && r != LIBUSB_ERROR_TIMEOUT) { lastError = r; return -1; }
+  return put;
+}
+
 struct StreamCtx {
   std::function<bool(const uint8_t*, int)>* fn; std::atomic<int> active{ 0 }; bool stop = false; int error = 0;
 };
